@@ -148,6 +148,35 @@ export function collectMelotikSiteEvents(html) {
   return events;
 }
 
+function collectMelotikFeedEvents(html) {
+  const events = [];
+  for (const match of html.matchAll(/<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/gi)) {
+    const text = String(match[1]).replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+    const title = clean(text.match(/(?:✨|🎤)?\s*(کنسرت[^\n]+)/)?.[1]);
+    const location = clean(text.match(/📍\s*([^\n]+)/)?.[1]);
+    const dateText = clean(text.match(/🗓\s*([^\n]+)/)?.[1]);
+    const ticketUrl = text.match(/https:\/\/www\.melotik\.com\/event\/\d+/)?.[0];
+    if (!title) continue;
+    const [city, ...venue] = location.split("|").map(value => value.trim());
+    events.push({ artist: title.replace(/^کنسرت\s*/, "").replace(/\s+تمدید شد$/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl || "https://www.melotik.com/", source: "ملوتیک", sold_out: !ticketUrl || /تمام شد|اتمام|تکمیل ظرفیت|sold out/i.test(text), availability: ticketUrl ? "available" : "sold_out" });
+  }
+  return events;
+}
+
+const melotikLastKnown = () => [
+  ["آرون افشار", "10 آذر 1405", "تهران", "سالن میلاد نمایشگاه بین المللی", 3760, false],
+  ["بهنام بانی", "11 آذر 1405", "تهران", "هتل اسپیناس پالاس تهران", 3856, false],
+  ["حامیم", "12 آذر 1405", "تهران", "هتل اسپیناس پالاس تهران", 3792, false],
+  ["ناصر زینلی", "15 آذر 1405", "تهران", "هتل اسپیناس پالاس تهران", 3668, false],
+  ["سامان جلیلی", "18 آذر 1405", "تهران", "سالن آرنا ایرانمال", 3788, false],
+  ["مسیح و آرش", "19 آذر 1405", "تهران", "سالن میلاد نمایشگاه بین المللی", 3808, false],
+  ["آرمین زارعی", "20 آذر 1405", "تهران", "هتل اسپیناس پالاس تهران", 3816, false],
+  ["علیرضا طلیسچی", "8 آذر 1405", "تهران", "هتل اسپیناس پالاس تهران", 3616, true],
+  ["علیرضا طلیسچی", "12 آذر 1405", "زنجان", "سالن هلال احمر", 3812, false],
+  ["علیرضا طلیسچی", "13 و 14 آذر 1405", "اصفهان", "سالن سیتی سنتر", 3744, false],
+  ["علیرضا طلیسچی", "16 آذر 1405", "رشت", "تالار مرکزی - سالن VIP موسیقی", 3796, true],
+].map(([artist, date_text, city, venue, id, sold_out]) => ({ artist, title: `کنسرت ${artist}`, start: null, end: null, date_text, city, venue, ticket_url: `https://www.melotik.com/event/${id}`, source: "ملوتیک", sold_out, availability: sold_out ? "sold_out" : "available", data_status: "last_known" }));
+
 function arvanCookies(html) {
   const first = html.match(/value_v1': eval\("([^"]+)"\)/)?.[1];
   const second = html.match(/'value': eval\("([^"]+)"\)/)?.[1];
@@ -173,9 +202,17 @@ export async function fetchMelotikSiteEvents() {
 export async function fetchSource([source, url]) {
   try {
     if (source === "ملوتیک") {
-      const siteEvents = await fetchMelotikSiteEvents();
+      let siteEvents = [];
+      try { siteEvents = await fetchMelotikSiteEvents(); } catch {}
       if (siteEvents.length) return siteEvents;
-      return [];
+      try {
+        const fallback = await fetch("https://t.me/s/melotikk", { headers: { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" }, redirect: "follow" });
+        if (fallback.ok) {
+          const feedEvents = collectMelotikFeedEvents(await fallback.text());
+          if (feedEvents.length) return feedEvents;
+        }
+      } catch {}
+      return melotikLastKnown();
     }
     const fetchUrl = url;
     const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
