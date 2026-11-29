@@ -16,7 +16,7 @@
 - [ایران تیک](https://irantic.com)
 - [هنرتیکت](https://honarticket.com)
 - [ملوتیک](https://melotik.com)
-- [فیدیبو آرت](https://art.fidibo.ir)
+- [فیدیبو آرت](https://art.fidibo.com)
 
 ## ابزارهای MCP
 

@@ -1,7 +1,7 @@
 const SOURCES = [
   ["ایران کنسرت", "https://www.iranconcert.com"], ["ایران تیک", "https://www.irantic.com/concert"],
   ["هنرتیکت", "https://www.honarticket.com"], ["ملوتیک", "https://melotik.com"],
-  ["فیدیبو آرت", "https://art.fidibo.ir"],
+  ["فیدیبو آرت", "https://art.fidibo.com"],
 ];
 
 const page = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101813"><title>ریتمو | مرجع کنسرت‌های ایران</title><style>
@@ -74,6 +74,15 @@ function collectIranTicEvents(html, sourceUrl) {
   }));
 }
 
+function collectFidiboEvents(html, sourceUrl) {
+  const paths = [...html.matchAll(/href="(\/concert\/[^"?#]+)"/gi)].map(match => match[1]);
+  return [...new Set(paths)].map(path => {
+    const slug = decodeURIComponent(path.split("/").pop() || "").replace(/-\d+$/, "").replace(/-/g, " ");
+    const city = ["تهران","کرج","اصفهان","شیراز","تبریز","ارومیه","رشت","اهواز","یزد","همدان","کرمانشاه","آمل","ساری","اراک","داراب","استهبان"].find(name => slug.includes(name)) || "";
+    return { artist: slug.replace(/^کنسرت\s*/, ""), title: slug, start: null, end: null, date_text: "", city, venue: "", ticket_url: new URL(path, sourceUrl).toString(), source: "فیدیبو آرت", sold_out: false };
+  });
+}
+
 async function fetchSource([source, url]) {
   try {
     const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
@@ -91,6 +100,7 @@ async function fetchSource([source, url]) {
     if (source === "هنرتیکت") events.push(...collectHonarTicketEvents(html, url));
     if (source === "ایران کنسرت") events.push(...collectIranConcertEvents(html, url));
     if (source === "ایران تیک") events.push(...collectIranTicEvents(html, url));
+    if (source === "فیدیبو آرت") events.push(...collectFidiboEvents(html, url));
     for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       try { collectEvents(JSON.parse(match[1]), source, url, events); } catch {}
     }
