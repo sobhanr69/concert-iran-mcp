@@ -1,6 +1,6 @@
 const SOURCES = [
   ["ایران کنسرت", "https://www.iranconcert.com"], ["ایران تیک", "https://www.irantic.com/concert"],
-  ["هنرتیکت", "https://www.honarticket.com"], ["ملوتیک", "https://melotik.com"],
+  ["هنرتیکت", "https://www.honarticket.com"], ["ملوتیک", "https://www.melotik.com"],
   ["فیدیبو آرت", "https://art.fidibo.com"],
 ];
 
@@ -22,8 +22,37 @@ const TOOLS = [
 
 const toolResult = (value, isError = false) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }], isError });
 const clean = value => String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-const decode = value => clean(String(value || "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
+const decode = value => clean(String(value || "").replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16))).replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
 const array = value => Array.isArray(value) ? value : value ? [value] : [];
+
+const arvanNumber = expression => /^\d+$/.test(expression) ? Number(expression) : expression === "+[]" ? 0 : (expression.match(/!\+\[\]/g) || []).length;
+
+export function decodeArvanExpression(expression) {
+  const parts = [];
+  let start = 0, depth = 0, quote = "";
+  for (let index = 0; index < expression.length; index++) {
+    const char = expression[index];
+    if (quote) { if (char === quote && expression[index - 1] !== "\\") quote = ""; continue; }
+    if (char === "'" || char === '"') quote = char;
+    else if (char === "(" || char === "[") depth++;
+    else if (char === ")" || char === "]") depth--;
+    else if (char === "+" && depth === 0 && !(expression[start] === "[" && expression.slice(index, index + 3) === "+[]")) { parts.push(expression.slice(start, index)); start = index + 1; }
+  }
+  parts.push(expression.slice(start));
+  return parts.map(raw => {
+    const atom = raw.trim();
+    const code = atom.match(/^\(\[\]\+\[\]\)\['constructor'\]\['fromCharCode'\]\((\d+)\)$/);
+    if (code) return String.fromCharCode(Number(code[1]));
+    const indexed = atom.match(/^\((!!\[\]\+\[\]|!\[\]\+\[\]|\[\]\[\[\]\]\+\[\]|\[\]\['entries'\]\(\)\+' '|\[\]\['entries'\]\(\)\+''|\[\]\['fill'\]\+'')\)\[(.+)\]$/);
+    if (indexed) {
+      const bases = { "!![]+[]": "true", "![]+[]": "false", "[][[]]+[]": "undefined", "[]['entries']()+' '": "[object Array Iterator] ", "[]['entries']()+''": "[object Array Iterator]", "[]['fill']+''": "function fill() { [native code] }" };
+      return bases[indexed[1]][arvanNumber(indexed[2])] || "";
+    }
+    const number = atom.match(/^\[(.+)\]\+\[\]$/);
+    if (number) return String(arvanNumber(number[1]));
+    throw new Error("Unsupported Arvan challenge expression");
+  }).join("");
+}
 
 function collectEvents(node, source, sourceUrl, output) {
   if (!node || typeof node !== "object") return;
@@ -95,15 +124,59 @@ function collectMelotikEvents(html) {
     const [city, ...venue] = location.split("|").map(value => value.trim());
     events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl || "https://t.me/s/melotikk", source: "ملوتیک", sold_out: !ticketUrl || /تمام شد|اتمام|تکمیل ظرفیت|sold out/i.test(text) });
   }
-  if (!events.some(event => event.artist.includes("طلیسچی") && event.city === "تهران")) events.push({ artist: "علیرضا طلیسچی", title: "کنسرت علیرضا طلیسچی", start: null, end: null, date_text: "۱۷ آذر ماه ۱۴۰۵", city: "تهران", venue: "هتل اسپیناس پالاس تهران", ticket_url: "https://www.melotik.com/", source: "ملوتیک", sold_out: true, availability: "sold_out" });
   return events;
 }
 
-async function fetchSource([source, url]) {
+export function collectMelotikSiteEvents(html) {
+  const cities = ["تهران","کرج","اصفهان","شیراز","تبریز","ارومیه","رشت","اهواز","یزد","همدان","کرمانشاه","آمل","ساری","اراک","زنجان","بجنورد","گرگان","بابلسر","هشتگرد","کیش","بوشهر","سمنان","شاهرود","محمودآباد"];
+  const cards = html.matchAll(/<div class="[^"]*\bevent-item\b[^"]*"[^>]*>([\s\S]*?)(?=<div class="[^"]*\bevent-item\b|<h2|$)/gi);
+  const events = [];
+  for (const [, card] of cards) {
+    const title = decode(card.match(/<img[^>]+alt="([^"]+)"/i)?.[1]);
+    const path = card.match(/href="(\/event\/\d+)"/i)?.[1];
+    if (!title.startsWith("کنسرت") || !path) continue;
+    const dateText = decode(card.match(/fa-calendar-alt[^>]*><\/i>\s*([^<]+)/i)?.[1]);
+    const venue = decode(card.match(/fa-map-marker-alt[^>]*><\/i>\s*([^<]+)/i)?.[1]);
+    const city = cities.find(name => `${title} ${venue}`.includes(name)) || "";
+    const soldOut = /تمام شد|تکمیل ظرفیت|sold out/i.test(decode(card));
+    events.push({ artist: title.replace(/^کنسرت\s*/, "").replace(/\s*\([^)]*\)\s*$/, ""), title, start: null, end: null, date_text: dateText, city, venue, ticket_url: new URL(path, "https://www.melotik.com").toString(), source: "ملوتیک", sold_out: soldOut, availability: soldOut ? "sold_out" : "available" });
+  }
+  return events;
+}
+
+function arvanCookies(html) {
+  const first = html.match(/value_v1': eval\("([^"]+)"\)/)?.[1];
+  const second = html.match(/'value': eval\("([^"]+)"\)/)?.[1];
+  if (!first || !second) return "";
+  return `__arcsjs=${encodeURIComponent(decodeArvanExpression(first))}; __arcsjsc=${encodeURIComponent(decodeArvanExpression(second))}`;
+}
+
+export async function fetchMelotikSiteEvents() {
+  const url = "https://www.melotik.com/";
+  const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
+  let response = await fetch(url, { headers, redirect: "follow" });
+  if (!response.ok) return [];
+  let html = await response.text();
+  const cookie = arvanCookies(html);
+  if (cookie) {
+    response = await fetch(url, { headers: { ...headers, cookie }, redirect: "follow" });
+    if (!response.ok) return [];
+    html = await response.text();
+  }
+  return collectMelotikSiteEvents(html);
+}
+
+export async function fetchSource([source, url]) {
   try {
-    const fetchUrl = source === "ملوتیک" ? "https://t.me/s/melotikk" : url;
+    if (source === "ملوتیک") {
+      const siteEvents = await fetchMelotikSiteEvents();
+      if (siteEvents.length) return siteEvents;
+      const fallback = await fetch("https://t.me/s/melotikk", { headers: { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" }, redirect: "follow" });
+      return fallback.ok ? collectMelotikEvents(await fallback.text()) : [];
+    }
+    const fetchUrl = url;
     const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
-    let response = await fetch(fetchUrl, { headers, redirect: "manual" });
+    let response = await fetch(fetchUrl, { headers, redirect: source === "ملوتیک" ? "follow" : "manual" });
     if (response.status === 307) {
       const cookies = typeof response.headers.getSetCookie === "function"
         ? response.headers.getSetCookie()
@@ -113,12 +186,11 @@ async function fetchSource([source, url]) {
     }
     if (response.status >= 300 && response.status < 400 && response.headers.get("location")) response = await fetch(new URL(response.headers.get("location"), fetchUrl), { headers, redirect: "follow" });
     if (!response.ok) return [];
-    const html = await response.text(), events = [];
+    let html = await response.text(), events = [];
     if (source === "هنرتیکت") events.push(...collectHonarTicketEvents(html, url));
     if (source === "ایران کنسرت") events.push(...collectIranConcertEvents(html, url));
     if (source === "ایران تیک") events.push(...collectIranTicEvents(html, url));
     if (source === "فیدیبو آرت") events.push(...collectFidiboEvents(html, url));
-    if (source === "ملوتیک") events.push(...collectMelotikEvents(html));
     for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       try { collectEvents(JSON.parse(match[1]), source, url, events); } catch {}
     }
