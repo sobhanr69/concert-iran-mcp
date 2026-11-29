@@ -6,7 +6,7 @@ const SOURCES = [
 
 const page = `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101813"><title>ریتمو | مرجع کنسرت‌های ایران</title><style>
 :root{--ink:#132019;--paper:#f4f0e5;--lime:#c9ff57;--orange:#ff7043;--muted:#667269;--line:#d6d9ce;font-family:"Vazirmatn",Tahoma,sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 10%,#dfffa7 0,transparent 28rem),linear-gradient(135deg,#f6f1e4,#edf2e8)}button,input,select{font:inherit}a{color:inherit}.shell{width:min(1180px,calc(100% - 28px));margin:auto;padding:24px 0 60px}.top{display:flex;justify-content:space-between;align-items:center}.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:1.2rem}.mark{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--lime);display:grid;place-items:center}.by{font-size:.75rem;color:var(--muted);direction:ltr}.hero{padding:8vh 0 36px;display:grid;grid-template-columns:1.3fr .7fr;gap:30px;align-items:end}.hero h1{font-size:clamp(3.2rem,9vw,8.7rem);line-height:.86;margin:0;letter-spacing:-.07em}.hero h1 span{color:var(--orange)}.hero p{font-size:1.05rem;line-height:2;color:var(--muted);max-width:32rem}.search{background:#fff;border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);padding:18px;border-radius:24px}.fields{display:grid;grid-template-columns:2fr repeat(2,1fr) auto;gap:10px}.field{border:1px solid var(--line);background:#fafbf7;border-radius:14px;padding:13px 15px;outline:none;min-width:0}.field:focus{border-color:var(--ink);box-shadow:0 0 0 3px #c9ff5755}.go{border:0;border-radius:14px;background:var(--ink);color:#fff;padding:0 24px;cursor:pointer;font-weight:800}.go:hover{background:#263a2e}.meta{display:flex;justify-content:space-between;align-items:center;margin:35px 0 16px}.meta h2{margin:0;font-size:1.4rem}.status{font-size:.85rem;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:19px;display:flex;flex-direction:column;gap:14px;min-height:225px;transition:.2s transform,.2s box-shadow}.card:hover{transform:translateY(-4px);box-shadow:0 14px 34px #1f31201b}.badge{display:flex;justify-content:space-between;gap:10px;font-size:.78rem}.source{background:#edf2e8;padding:6px 9px;border-radius:99px}.sold{color:#b22}.card h3{font-size:1.3rem;margin:0}.detail{color:var(--muted);line-height:1.8;font-size:.92rem}.actions{display:flex;gap:8px;margin-top:auto}.buy,.cal{border-radius:11px;padding:10px 12px;text-decoration:none;text-align:center;font-weight:800}.buy{background:var(--lime);flex:1}.cal{border:1px solid var(--line);background:#fff;cursor:pointer}.empty{grid-column:1/-1;padding:50px;text-align:center;border:1px dashed #aeb7ad;border-radius:20px;color:var(--muted)}.sources{margin-top:35px;display:flex;gap:8px;flex-wrap:wrap}.sources a{text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#ffffff99;font-size:.82rem}.foot{margin-top:45px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;color:var(--muted);font-size:.82rem}.loader{width:18px;height:18px;border:2px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}@media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:55px}.fields{grid-template-columns:1fr 1fr}.fields .artist{grid-column:1/-1}.go{min-height:48px}.grid{grid-template-columns:1fr 1fr}}@media(max-width:540px){.shell{width:min(100% - 20px,1180px)}.hero h1{font-size:4rem}.fields,.grid{grid-template-columns:1fr}.fields .artist{grid-column:auto}.foot{display:block;line-height:2}}
-</style></head><body><main class="shell"><header class="top"><div class="brand"><span class="mark">ر</span> ریتمو</div><div class="by">Created by Sobhan Rajabalian</div></header><section class="hero"><h1>کنسرت<br><span>بعدی</span> کجاست؟</h1><p>اجرای زنده را میان چند مرجع معتبر پیدا کن؛ بر اساس خواننده، شهر، سالن، منبع و وضعیت ظرفیت فیلتر کن و تاریخش را مستقیم به تقویمت بسپار.</p></section><form class="search" id="search"><div class="fields"><input class="field artist" name="artist" placeholder="نام خواننده؛ مثلاً اشوان" aria-label="نام خواننده"><input class="field" name="city" placeholder="شهر" aria-label="شهر"><input class="field" name="venue" placeholder="سالن" aria-label="سالن"><select class="field" name="source" aria-label="منبع"><option value="">همه منابع</option>${SOURCES.map(([name])=>`<option>${name}</option>`).join("")}</select><select class="field" name="availability" aria-label="وضعیت ظرفیت"><option value="">همه وضعیت‌ها</option><option value="available">دارای ظرفیت</option><option value="sold_out">تکمیل ظرفیت</option></select><input class="field" type="date" name="date_from" aria-label="از تاریخ"><input class="field" type="date" name="date_to" aria-label="تا تاریخ"><button class="go" type="submit">پیدا کن</button></div></form><section><div class="meta"><h2>اجراهای پیدا شده</h2><span class="status" id="status">برای شروع جست‌وجو کن</span></div><div class="grid" id="results"><div class="empty">نام خواننده یا شهر را وارد کن؛ ما منابع را هم‌زمان بررسی می‌کنیم.</div></div></section><div class="sources">${SOURCES.map(([name,url])=>`<a href="${url}" target="_blank" rel="noreferrer">${name}</a>`).join("")}</div><footer class="foot"><span>© 2026 Sobhan Rajabalian — All Rights Reserved</span><span>طراحی و توسعه: Sobhan Rajabalian</span></footer></main><script>
+</style></head><body><main class="shell"><header class="top"><div class="brand"><span class="mark">ر</span> ریتمو</div></header><section class="hero"><h1>کنسرت<br><span>بعدی</span> کجاست؟</h1><p>اجرای زنده را میان چند مرجع معتبر پیدا کن؛ بر اساس خواننده، شهر، سالن، منبع و وضعیت ظرفیت فیلتر کن و تاریخش را مستقیم به تقویمت بسپار.</p></section><form class="search" id="search"><div class="fields"><input class="field artist" name="artist" placeholder="نام خواننده؛ مثلاً اشوان" aria-label="نام خواننده"><input class="field" name="city" placeholder="شهر" aria-label="شهر"><input class="field" name="venue" placeholder="سالن" aria-label="سالن"><select class="field" name="source" aria-label="منبع"><option value="">همه منابع</option>${SOURCES.map(([name])=>`<option>${name}</option>`).join("")}</select><select class="field" name="availability" aria-label="وضعیت ظرفیت"><option value="">همه وضعیت‌ها</option><option value="available">دارای ظرفیت</option><option value="sold_out">تکمیل ظرفیت</option></select><input class="field" inputmode="numeric" name="date_from" placeholder="از تاریخ شمسی؛ ۱۴۰۵/۰۹/۱۲" aria-label="از تاریخ شمسی"><input class="field" inputmode="numeric" name="date_to" placeholder="تا تاریخ شمسی؛ ۱۴۰۵/۰۹/۲۰" aria-label="تا تاریخ شمسی"><button class="go" type="submit">پیدا کن</button></div></form><section><div class="meta"><h2>اجراهای پیدا شده</h2><span class="status" id="status">برای شروع جست‌وجو کن</span></div><div class="grid" id="results"><div class="empty">نام خواننده یا شهر را وارد کن؛ ما منابع را هم‌زمان بررسی می‌کنیم.</div></div></section><div class="sources">${SOURCES.map(([name,url])=>`<a href="${url}" target="_blank" rel="noreferrer">${name}</a>`).join("")}</div><footer class="foot"><span>© 2026 Sobhan Rajabalian — All Rights Reserved</span><span>طراحی و توسعه: Sobhan Rajabalian</span></footer></main><script>
 const form=document.querySelector('#search'),results=document.querySelector('#results'),status=document.querySelector('#status');
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function calendarUrl(e){const p=new URLSearchParams({action:'TEMPLATE',text:e.title||e.artist,details:'لینک خرید: '+e.ticket_url,location:[e.venue,e.city].filter(Boolean).join('، ')});return 'https://calendar.google.com/calendar/render?'+p}
@@ -15,7 +15,7 @@ form.addEventListener('submit',async ev=>{ev.preventDefault();const button=form.
 </script></body></html>`;
 
 const TOOLS = [
-  { name: "search_concerts", description: "جست‌وجوی کنسرت‌های ایران با فیلتر شهر، سالن، منبع، وضعیت ظرفیت، بازه تاریخ و نام خواننده", inputSchema: { type: "object", properties: { city: { type: "string" }, venue: { type: "string" }, artist: { type: "string" }, source: { type: "string", enum: SOURCES.map(source => source[0]) }, availability: { type: "string", enum: ["available", "sold_out"] }, date_from: { type: "string", format: "date" }, date_to: { type: "string", format: "date" }, limit: { type: "integer", minimum: 1, maximum: 50, default: 20 } }, additionalProperties: false } },
+  { name: "search_concerts", description: "جست‌وجوی کنسرت‌های ایران با فیلتر شهر، سالن، منبع، وضعیت ظرفیت، بازه تاریخ شمسی و نام خواننده", inputSchema: { type: "object", properties: { city: { type: "string" }, venue: { type: "string" }, artist: { type: "string" }, source: { type: "string", enum: SOURCES.map(source => source[0]) }, availability: { type: "string", enum: ["available", "sold_out"] }, date_from: { type: "string", description: "تاریخ شمسی، مانند ۱۴۰۵/۰۹/۱۲" }, date_to: { type: "string", description: "تاریخ شمسی، مانند ۱۴۰۵/۰۹/۲۰" }, limit: { type: "integer", minimum: 1, maximum: 50, default: 20 } }, additionalProperties: false } },
   { name: "book_concert_date", description: "ساخت لینک تقویم و فایل ICS برای تاریخ کنسرت همراه یادآوری", inputSchema: { type: "object", required: ["title", "start"], properties: { title: { type: "string" }, start: { type: "string", description: "ISO 8601" }, end: { type: "string", description: "ISO 8601" }, venue: { type: "string" }, city: { type: "string" }, ticket_url: { type: "string" }, reminder_minutes: { type: "integer", minimum: 0, maximum: 10080, default: 1440 } }, additionalProperties: false } },
   { name: "list_concert_sources", description: "نمایش منابع کنسرت", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
 ];
@@ -24,6 +24,25 @@ const toolResult = (value, isError = false) => ({ content: [{ type: "text", text
 const clean = value => String(value || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 const decode = value => clean(String(value || "").replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16))).replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'"));
 const array = value => Array.isArray(value) ? value : value ? [value] : [];
+const latinDigits = value => String(value || "").replace(/[۰-۹]/g, digit => "۰۱۲۳۴۵۶۷۸۹".indexOf(digit)).replace(/[٠-٩]/g, digit => "٠١٢٣٤٥٦٧٨٩".indexOf(digit));
+
+export function jalaliDateRange(value, fallbackYear) {
+  const text = latinDigits(value);
+  const numeric = text.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);
+  if (numeric) {
+    const key = Number(numeric[1]) * 10000 + Number(numeric[2]) * 100 + Number(numeric[3]);
+    return [key, key];
+  }
+  const months = ["فروردین","اردیبهشت","خرداد","تیر","مرداد","شهریور","مهر","آبان","آذر","دی","بهمن","اسفند"];
+  const month = months.findIndex(name => text.includes(name));
+  const year = text.match(/(?:13|14)\d{2}/)?.[0] || fallbackYear;
+  if (month < 0 || !year) return null;
+  const beforeMonth = text.slice(0, text.indexOf(months[month]));
+  const days = [...beforeMonth.matchAll(/\d{1,2}/g)].map(match => Number(match[0])).filter(day => day >= 1 && day <= 31);
+  if (!days.length) return null;
+  const keys = days.map(day => Number(year) * 10000 + (month + 1) * 100 + day);
+  return [Math.min(...keys), Math.max(...keys)];
+}
 
 const arvanNumber = expression => /^\d+$/.test(expression) ? Number(expression) : expression === "+[]" ? 0 : (expression.match(/!\+\[\]/g) || []).length;
 
@@ -112,21 +131,6 @@ function collectFidiboEvents(html, sourceUrl) {
   });
 }
 
-function collectMelotikEvents(html) {
-  const events = [];
-  for (const match of html.matchAll(/<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/gi)) {
-    const text = String(match[1]).replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
-    const title = clean(text.match(/(?:✨|🎤)?\s*(کنسرت[^\n]+)/)?.[1]);
-    const location = clean(text.match(/📍\s*([^\n]+)/)?.[1]);
-    const dateText = clean(text.match(/🗓\s*([^\n]+)/)?.[1]);
-    const ticketUrl = text.match(/https:\/\/www\.melotik\.com\/event\/\d+/)?.[0];
-    if (!title) continue;
-    const [city, ...venue] = location.split("|").map(value => value.trim());
-    events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl || "https://t.me/s/melotikk", source: "ملوتیک", sold_out: !ticketUrl || /تمام شد|اتمام|تکمیل ظرفیت|sold out/i.test(text) });
-  }
-  return events;
-}
-
 export function collectMelotikSiteEvents(html) {
   const cities = ["تهران","کرج","اصفهان","شیراز","تبریز","ارومیه","رشت","اهواز","یزد","همدان","کرمانشاه","آمل","ساری","اراک","زنجان","بجنورد","گرگان","بابلسر","هشتگرد","کیش","بوشهر","سمنان","شاهرود","محمودآباد"];
   const cards = html.matchAll(/<div class="[^"]*\bevent-item\b[^"]*"[^>]*>([\s\S]*?)(?=<div class="[^"]*\bevent-item\b|<h2|$)/gi);
@@ -171,8 +175,7 @@ export async function fetchSource([source, url]) {
     if (source === "ملوتیک") {
       const siteEvents = await fetchMelotikSiteEvents();
       if (siteEvents.length) return siteEvents;
-      const fallback = await fetch("https://t.me/s/melotikk", { headers: { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" }, redirect: "follow" });
-      return fallback.ok ? collectMelotikEvents(await fallback.text()) : [];
+      return [];
     }
     const fetchUrl = url;
     const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
@@ -201,7 +204,12 @@ export async function fetchSource([source, url]) {
 async function searchConcerts(args) {
   const all = (await Promise.all(SOURCES.map(fetchSource))).flat();
   const match = (actual, wanted) => !wanted || clean(actual).toLocaleLowerCase("fa").includes(clean(wanted).toLocaleLowerCase("fa"));
-  const filtered = all.filter(event => match(event.city, args.city) && match(event.venue, args.venue) && match(`${event.artist} ${event.title}`, args.artist) && match(event.source, args.source) && (!args.availability || (args.availability === "sold_out") === Boolean(event.sold_out)) && (!args.date_from || (event.start && event.start >= args.date_from)) && (!args.date_to || (event.start && event.start <= `${args.date_to}T23:59:59`)));
+  const currentJalaliYear = Number(latinDigits(new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" }).format(new Date())).match(/\d{4}/)?.[0]) || 1405;
+  const from = jalaliDateRange(args.date_from)?.[0], to = jalaliDateRange(args.date_to)?.[1];
+  const filtered = all.filter(event => {
+    const eventDate = jalaliDateRange(event.date_text, currentJalaliYear);
+    return match(event.city, args.city) && match(event.venue, args.venue) && match(`${event.artist} ${event.title}`, args.artist) && match(event.source, args.source) && (!args.availability || (args.availability === "sold_out") === Boolean(event.sold_out)) && (!from || (eventDate && eventDate[1] >= from)) && (!to || (eventDate && eventDate[0] <= to));
+  });
   const unique = [...new Map(filtered.map(event => [`${event.title}|${event.start}|${event.venue}`, event])).values()];
   return { count: unique.length, concerts: unique.slice(0, args.limit || 20), sources_checked: SOURCES.map(source => source[0]), available_sources: new Set(all.map(event => event.source)).size, note: "موجودی و زمان اجرا ممکن است تغییر کند؛ پیش از خرید صفحه منبع را بررسی کنید." };
 }
