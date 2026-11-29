@@ -21,12 +21,15 @@
 ## ابزارهای MCP
 
 ### `search_concerts`
+
 ورودی‌های اختیاری: `artist`، `city`، `venue`، `date_from`، `date_to` و `limit`.
 
 ### `book_concert_date`
+
 با دریافت عنوان و زمان اجرا، لینک Google Calendar و محتوای فایل ICS همراه Alarm تولید می‌کند.
 
 ### `list_concert_sources`
+
 فهرست منابع فعال و آدرس رسمی آن‌ها را برمی‌گرداند.
 
 ## اجرا و توسعه
@@ -37,6 +40,8 @@
 npm run build
 npm run validate
 ```
+
+پروتکل پیاده‌سازی‌شده MCP نسخه `2026-07-28` است و متدهای `server/discover`، `tools/list` و `tools/call` را پشتیبانی می‌کند.
 
 ## ملاحظات
 
