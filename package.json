@@ -2,6 +2,7 @@
   "name": "concert-iran-mcp",
   "description": "MCP فارسی جست‌وجو و یادآوری کنسرت‌های ایران",
   "author": "Sobhan Rajabalian",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {
