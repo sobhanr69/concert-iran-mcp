@@ -91,9 +91,9 @@ function collectMelotikEvents(html) {
     const location = clean(text.match(/📍\s*([^\n]+)/)?.[1]);
     const dateText = clean(text.match(/🗓\s*([^\n]+)/)?.[1]);
     const ticketUrl = text.match(/https:\/\/www\.melotik\.com\/event\/\d+/)?.[0];
-    if (!title || !ticketUrl) continue;
+    if (!title) continue;
     const [city, ...venue] = location.split("|").map(value => value.trim());
-    events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl, source: "ملوتیک", sold_out: /تمام شد|sold out/i.test(text) });
+    events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl || "https://t.me/s/melotikk", source: "ملوتیک", sold_out: !ticketUrl || /تمام شد|اتمام|تکمیل ظرفیت|sold out/i.test(text) });
   }
   return events;
 }
