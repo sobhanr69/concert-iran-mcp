@@ -38,9 +38,13 @@
 این پروژه یک Cloudflare Worker بدون وابستگی خارجی است. نقطه ورود در `worker/index.js` قرار دارد و endpoint سرور MCP روی `/mcp` در دسترس است.
 
 ```bash
+npm run dev
 npm run build
+npm test
 npm run validate
 ```
+
+پس از اجرای `npm run dev` رابط وب روی `http://127.0.0.1:8787` و MCP روی `http://127.0.0.1:8787/mcp` در دسترس است.
 
 پروتکل پیاده‌سازی‌شده MCP نسخه `2026-07-28` است و متدهای `server/discover`، `tools/list` و `tools/call` را پشتیبانی می‌کند.
 
