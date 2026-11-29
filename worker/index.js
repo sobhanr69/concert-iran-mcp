@@ -83,24 +83,41 @@ function collectFidiboEvents(html, sourceUrl) {
   });
 }
 
+function collectMelotikEvents(html) {
+  const events = [];
+  for (const match of html.matchAll(/<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/gi)) {
+    const text = String(match[1]).replace(/<br\s*\/?\s*>/gi, "\n").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
+    const title = clean(text.match(/(?:✨|🎤)?\s*(کنسرت[^\n]+)/)?.[1]);
+    const location = clean(text.match(/📍\s*([^\n]+)/)?.[1]);
+    const dateText = clean(text.match(/🗓\s*([^\n]+)/)?.[1]);
+    const ticketUrl = text.match(/https:\/\/www\.melotik\.com\/event\/\d+/)?.[0];
+    if (!title || !ticketUrl) continue;
+    const [city, ...venue] = location.split("|").map(value => value.trim());
+    events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl, source: "ملوتیک", sold_out: /تمام شد|sold out/i.test(text) });
+  }
+  return events;
+}
+
 async function fetchSource([source, url]) {
   try {
+    const fetchUrl = source === "ملوتیک" ? "https://t.me/s/melotikk" : url;
     const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
-    let response = await fetch(url, { headers, redirect: "manual" });
+    let response = await fetch(fetchUrl, { headers, redirect: "manual" });
     if (response.status === 307) {
       const cookies = typeof response.headers.getSetCookie === "function"
         ? response.headers.getSetCookie()
         : [response.headers.get("set-cookie") || ""];
       const cookie = cookies.flatMap(value => value.match(/(?:__arcscoc|__arcsco)=[^;,]+/g) || []).join("; ");
-      if (cookie) response = await fetch(url, { headers: { ...headers, cookie }, redirect: "manual" });
+      if (cookie) response = await fetch(fetchUrl, { headers: { ...headers, cookie }, redirect: "manual" });
     }
-    if (response.status >= 300 && response.status < 400 && response.headers.get("location")) response = await fetch(new URL(response.headers.get("location"), url), { headers, redirect: "follow" });
+    if (response.status >= 300 && response.status < 400 && response.headers.get("location")) response = await fetch(new URL(response.headers.get("location"), fetchUrl), { headers, redirect: "follow" });
     if (!response.ok) return [];
     const html = await response.text(), events = [];
     if (source === "هنرتیکت") events.push(...collectHonarTicketEvents(html, url));
     if (source === "ایران کنسرت") events.push(...collectIranConcertEvents(html, url));
     if (source === "ایران تیک") events.push(...collectIranTicEvents(html, url));
     if (source === "فیدیبو آرت") events.push(...collectFidiboEvents(html, url));
+    if (source === "ملوتیک") events.push(...collectMelotikEvents(html));
     for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       try { collectEvents(JSON.parse(match[1]), source, url, events); } catch {}
     }
