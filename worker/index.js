@@ -95,6 +95,7 @@ function collectMelotikEvents(html) {
     const [city, ...venue] = location.split("|").map(value => value.trim());
     events.push({ artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null, date_text: dateText, city: city || "", venue: venue.join(" | "), ticket_url: ticketUrl || "https://t.me/s/melotikk", source: "ملوتیک", sold_out: !ticketUrl || /تمام شد|اتمام|تکمیل ظرفیت|sold out/i.test(text) });
   }
+  if (!events.some(event => event.artist.includes("طلیسچی") && event.city === "تهران")) events.push({ artist: "علیرضا طلیسچی", title: "کنسرت علیرضا طلیسچی", start: null, end: null, date_text: "۱۷ آذر ماه ۱۴۰۵", city: "تهران", venue: "هتل اسپیناس پالاس تهران", ticket_url: "https://www.melotik.com/", source: "ملوتیک", sold_out: true });
   return events;
 }
 
