@@ -1,6 +1,6 @@
 const SOURCES = [
   ["ایران کنسرت", "https://iranconcert.com"], ["ایران تیک", "https://irantic.com"],
-  ["هنرتیکت", "https://honarticket.com"], ["ملوتیک", "https://melotik.com"],
+  ["هنرتیکت", "https://www.honarticket.com"], ["ملوتیک", "https://melotik.com"],
   ["فیدیبو آرت", "https://art.fidibo.ir"],
 ];
 
@@ -28,11 +28,39 @@ function collectEvents(node, source, sourceUrl, output) {
   }
 }
 
+function collectHonarTicketEvents(html, sourceUrl) {
+  const events = [];
+  const cards = html.matchAll(/<a\s+id="item-[^"]+"([^>]*)href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi);
+  for (const [, attributes, path, card] of cards) {
+    const title = clean(card.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i)?.[1]);
+    const location = clean(card.match(/i-location[^>]*><\/i>([^<]+)/i)?.[1]);
+    const dateText = clean(card.match(/theater-date[^>]*>[\s\S]*?<\/i>([^<]+)/i)?.[1]);
+    if (!title) continue;
+    const [city, ...venueParts] = location.split("،").map(part => part.trim());
+    events.push({
+      artist: title.replace(/^کنسرت\s*/, ""), title, start: null, end: null,
+      date_text: dateText, city: city || "", venue: venueParts.join("، "),
+      ticket_url: new URL(path, sourceUrl).toString(), source: "هنرتیکت",
+      sold_out: /soldout|بلیت‌ها به اتمام رسید/i.test(`${attributes} ${card}`),
+    });
+  }
+  return events;
+}
+
 async function fetchSource([source, url]) {
   try {
-    const response = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" }, redirect: "follow" });
+    const headers = { "user-agent": "Mozilla/5.0 ConcertIran/1.0", accept: "text/html" };
+    let response = await fetch(url, { headers, redirect: source === "هنرتیکت" ? "manual" : "follow" });
+    if (source === "هنرتیکت" && response.status === 307) {
+      const cookies = typeof response.headers.getSetCookie === "function"
+        ? response.headers.getSetCookie()
+        : [response.headers.get("set-cookie") || ""];
+      const cookie = cookies.flatMap(value => value.match(/(?:__arcscoc|__arcsco)=[^;,]+/g) || []).join("; ");
+      if (cookie) response = await fetch(url, { headers: { ...headers, cookie }, redirect: "manual" });
+    }
     if (!response.ok) return [];
     const html = await response.text(), events = [];
+    if (source === "هنرتیکت") events.push(...collectHonarTicketEvents(html, url));
     for (const match of html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
       try { collectEvents(JSON.parse(match[1]), source, url, events); } catch {}
     }
@@ -43,7 +71,7 @@ async function fetchSource([source, url]) {
 async function searchConcerts(args) {
   const all = (await Promise.all(SOURCES.map(fetchSource))).flat();
   const match = (actual, wanted) => !wanted || clean(actual).toLocaleLowerCase("fa").includes(clean(wanted).toLocaleLowerCase("fa"));
-  const filtered = all.filter(event => match(event.city, args.city) && match(event.venue, args.venue) && match(`${event.artist} ${event.title}`, args.artist) && (!args.date_from || event.start >= args.date_from) && (!args.date_to || event.start <= `${args.date_to}T23:59:59`));
+  const filtered = all.filter(event => match(event.city, args.city) && match(event.venue, args.venue) && match(`${event.artist} ${event.title}`, args.artist) && (!args.date_from || (event.start && event.start >= args.date_from)) && (!args.date_to || (event.start && event.start <= `${args.date_to}T23:59:59`)));
   const unique = [...new Map(filtered.map(event => [`${event.title}|${event.start}|${event.venue}`, event])).values()];
   return { count: unique.length, concerts: unique.slice(0, args.limit || 20), sources_checked: SOURCES.map(source => source[0]), note: "موجودی و زمان اجرا ممکن است تغییر کند؛ پیش از خرید صفحه منبع را بررسی کنید." };
 }
